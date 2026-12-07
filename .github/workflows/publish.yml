@@ -74,6 +74,8 @@ jobs:
         run: |
           version="$(./target/release/steam-monitor-linux -c "$CONFIG" version)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          config_sha="$(jq -S . "$CONFIG" | sha256sum | cut -d' ' -f1)"
+          echo "config_sha=$config_sha" >> "$GITHUB_OUTPUT"
 
           latest="output/$CHANNEL/latest.json"
           if [ "$FORCE" = "true" ] || [ ! -f "$latest" ]; then
@@ -82,16 +84,22 @@ jobs:
           fi
 
           known="$(jq -r '.version // empty' "$latest")"
+          known_sha="$(jq -r '.config_sha256 // empty' "$latest")"
           missing=0
           while IFS= read -r file; do
             [ -f "output/$CHANNEL/$file" ] || missing=1
           done < <(jq -r '.files[]?' "$latest")
 
-          if [ "$known" = "$version" ] && [ "$missing" -eq 0 ]; then
+          if [ "$known" = "$version" ] && [ "$known_sha" = "$config_sha" ] \
+            && [ "$missing" -eq 0 ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "$CHANNEL $version already published, skipping"
+            echo "$CHANNEL $version already published for this config, skipping"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
+            if [ "$known" = "$version" ] \
+              && [ "$known_sha" != "$config_sha" ]; then
+              echo "config changed, rescanning $CHANNEL $version"
+            fi
           fi
 
       - name: Fetch configured binaries
@@ -121,6 +129,7 @@ jobs:
           CONFIG: config/${{ matrix.config }}.json
           CHANNEL: ${{ matrix.config }}
           VERSION: ${{ steps.version.outputs.version }}
+          CONFIG_SHA: ${{ steps.check.outputs.config_sha }}
         run: |
           out="output/$CHANNEL"
           mkdir -p "$out"
@@ -136,8 +145,10 @@ jobs:
           jq -n \
             --arg channel "$CHANNEL" \
             --arg version "$VERSION" \
+            --arg config_sha256 "$CONFIG_SHA" \
             --argjson files "$files" \
-            '{channel: $channel, version: $version, files: $files}' \
+            '{channel: $channel, version: $version,
+              config_sha256: $config_sha256, files: $files}' \
             > "output/$CHANNEL/latest.json"
 
       - name: Commit results
