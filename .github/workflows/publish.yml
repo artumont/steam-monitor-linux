@@ -67,7 +67,7 @@ jobs:
           version="$(./target/release/steam-monitor-linux -c "$CONFIG" version)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-          latest="data/$CHANNEL/latest.json"
+          latest="output/$CHANNEL/latest.json"
           if [ "$FORCE" = "true" ] || [ ! -f "$latest" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -76,7 +76,7 @@ jobs:
           known="$(jq -r '.version // empty' "$latest")"
           missing=0
           while IFS= read -r file; do
-            [ -f "data/$CHANNEL/$file" ] || missing=1
+            [ -f "output/$CHANNEL/$file" ] || missing=1
           done < <(jq -r '.files[]?' "$latest")
 
           if [ "$known" = "$version" ] && [ "$missing" -eq 0 ]; then
@@ -114,7 +114,7 @@ jobs:
           CHANNEL: ${{ steps.pick.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          out="data/$CHANNEL"
+          out="output/$CHANNEL"
           mkdir -p "$out"
 
           files="[]"
@@ -130,7 +130,7 @@ jobs:
             --arg version "$VERSION" \
             --argjson files "$files" \
             '{channel: $channel, version: $version, files: $files}' \
-            > "data/$CHANNEL/latest.json"
+            > "output/$CHANNEL/latest.json"
 
       - name: Commit results
         if: steps.check.outputs.skip != 'true'
@@ -140,12 +140,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add output
 
           if git diff --cached --quiet; then
-            echo "no data changes for $CHANNEL $VERSION"
+            echo "no changes for $CHANNEL $VERSION"
             exit 0
           fi
 
-          git commit -m "data: steamrt64 $CHANNEL $VERSION [skip ci]"
+          git commit -m "output: steamrt64 $CHANNEL $VERSION [skip ci]"
           git push
