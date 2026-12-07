@@ -1,0 +1,12 @@
+{
+  "manifest_url": "https://client-update.akamai.steamstatic.com/steam_client_steamrt64",
+  "binary_anchors": {
+    "steamclient.so": [
+      {
+        "function_name": "GetAppIDForCurrentPipe",
+        "anchor_value": "str:ISteamGameCoordinator::SendMessage for invalid AppID.",
+        "offset": 0
+      }
+    ]
+  }
+}
