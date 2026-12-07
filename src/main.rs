@@ -59,6 +59,9 @@ enum Command {
         aob_len: usize,
     },
 
+    /// Print the current version from the manifest.
+    Version,
+
     /// Resolve the configured anchors in one binary.
     Resolve {
         #[arg(short = 'b', long)]
@@ -90,6 +93,11 @@ fn run(cli: &Cli) -> Result<(), Box<dyn Error>> {
             aob_len,
         } => dump(&config, dir, out_dir, *aob_len),
         Command::Resolve { binary, out } => resolve(&config, binary, out.as_deref()),
+        Command::Version => {
+            let manifest = Manifest::from_url(&config.manifest_url)?;
+            println!("{}", manifest.version().unwrap_or("unknown"));
+            Ok(())
+        }
     }
 }
 
