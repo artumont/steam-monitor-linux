@@ -1,0 +1,109 @@
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Steam channel to resolve
+        type: choice
+        options:
+          - stable
+          - beta
+        default: stable
+  schedule:
+    - cron: "0 6 * * *"
+  push:
+    branches:
+      - main
+      - beta
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Pick channel and config
+        id: pick
+        env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          channel="$INPUT_CHANNEL"
+          if [ -z "$channel" ]; then
+            case "$REF_NAME" in
+              beta) channel=beta ;;
+              *) channel=stable ;;
+            esac
+          fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "config=config/$channel.json" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Fetch configured binaries
+        env:
+          CONFIG: ${{ steps.pick.outputs.config }}
+        run: ./target/release/steam-monitor-linux -c "$CONFIG" fetch -d tmp
+
+      - name: Resolve version
+        id: version
+        run: |
+          version="$(cat tmp/version.txt 2>/dev/null || true)"
+          if [ -z "$version" ] || [ "$version" = "unknown" ]; then
+            version="$(sha256sum tmp/*.zip | cut -c1-12)"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve anchors
+        env:
+          CONFIG: ${{ steps.pick.outputs.config }}
+          CHANNEL: ${{ steps.pick.outputs.channel }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          out="data/$CHANNEL"
+          mkdir -p "$out"
+
+          files="[]"
+          for name in $(jq -r '.binary_anchors | keys[]' "$CONFIG"); do
+            file="$name.$VERSION.json"
+            ./target/release/steam-monitor-linux -c "$CONFIG" resolve \
+              -b "tmp/$name" -o "$out/$file"
+            files="$(jq --arg file "$file" '. + [$file]' <<<"$files")"
+          done
+
+          jq -n \
+            --arg channel "$CHANNEL" \
+            --arg version "$VERSION" \
+            --argjson files "$files" \
+            '{channel: $channel, version: $version, files: $files}' \
+            > "data/$CHANNEL/latest.json"
+
+      - name: Commit results
+        env:
+          CHANNEL: ${{ steps.pick.outputs.channel }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data
+
+          if git diff --cached --quiet; then
+            echo "no data changes for $CHANNEL $VERSION"
+            exit 0
+          fi
+
+          git commit -m "data: steamrt64 $CHANNEL $VERSION [skip ci]"
+          git push
