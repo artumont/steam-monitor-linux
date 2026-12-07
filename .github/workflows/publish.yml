@@ -3,13 +3,10 @@ name: publish
 on:
   workflow_dispatch:
     inputs:
-      channel:
-        description: Steam channel to resolve
-        type: choice
-        options:
-          - stable
-          - beta
-        default: stable
+      config:
+        description: Single config name (empty = every config in config/)
+        type: string
+        default: ""
       force:
         description: Publish even when the version already exists
         type: boolean
@@ -29,8 +26,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  configs:
     runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: List configs
+        id: list
+        env:
+          ONLY: ${{ inputs.config }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            test -f "config/$ONLY.json"
+            list="$(jq -nc --arg c "$ONLY" '[$c]')"
+          else
+            list="$(find config -maxdepth 1 -name '*.json' -printf '%f\n' \
+              | sed 's/\.json$//' | sort | jq -R . | jq -sc .)"
+          fi
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: configs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        config: ${{ fromJSON(needs.configs.outputs.list) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,30 +62,14 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Pick channel and config
-        id: pick
-        env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
-          REF_NAME: ${{ github.ref_name }}
-        run: |
-          channel="$INPUT_CHANNEL"
-          if [ -z "$channel" ]; then
-            case "$REF_NAME" in
-              beta) channel=beta ;;
-              *) channel=stable ;;
-            esac
-          fi
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
-          echo "config=config/$channel.json" >> "$GITHUB_OUTPUT"
-
       - name: Build
         run: cargo build --release
 
       - name: Check version
         id: check
         env:
-          CONFIG: ${{ steps.pick.outputs.config }}
-          CHANNEL: ${{ steps.pick.outputs.channel }}
+          CONFIG: config/${{ matrix.config }}.json
+          CHANNEL: ${{ matrix.config }}
           FORCE: ${{ inputs.force }}
         run: |
           version="$(./target/release/steam-monitor-linux -c "$CONFIG" version)"
@@ -89,7 +97,7 @@ jobs:
       - name: Fetch configured binaries
         if: steps.check.outputs.skip != 'true'
         env:
-          CONFIG: ${{ steps.pick.outputs.config }}
+          CONFIG: config/${{ matrix.config }}.json
         run: ./target/release/steam-monitor-linux -c "$CONFIG" fetch -d tmp
 
       - name: Resolve version
@@ -110,8 +118,8 @@ jobs:
       - name: Resolve anchors
         if: steps.check.outputs.skip != 'true'
         env:
-          CONFIG: ${{ steps.pick.outputs.config }}
-          CHANNEL: ${{ steps.pick.outputs.channel }}
+          CONFIG: config/${{ matrix.config }}.json
+          CHANNEL: ${{ matrix.config }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           out="output/$CHANNEL"
@@ -135,7 +143,7 @@ jobs:
       - name: Commit results
         if: steps.check.outputs.skip != 'true'
         env:
-          CHANNEL: ${{ steps.pick.outputs.channel }}
+          CHANNEL: ${{ matrix.config }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           git config user.name "github-actions[bot]"
@@ -148,4 +156,5 @@ jobs:
           fi
 
           git commit -m "output: steamrt64 $CHANNEL $VERSION [skip ci]"
+          git pull --rebase --autostash
           git push
