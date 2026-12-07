@@ -1,0 +1,14 @@
+[package]
+name = "steam-monitor-linux"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+goblin = "0.8"
+iced-x86 = "1.21"
+reqwest = { version = "0.13.5", features = ["blocking"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.156"
+steamy-vdf = "0.2.0"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
