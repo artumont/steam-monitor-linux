@@ -64,3 +64,18 @@ An anchor must resolve to one function. If it returns several, get a longer `hex
 
 Every `config/*.json` is picked up by CI automatically, runs in its own matrix job and publishes to `output/<name>/`. Adding another platform later only needs a new config with its own `manifest_url`, plus resolver support for that binary format.
 
+## Contributing
+
+Missing targets are tracked in [TODO.md](TODO.md). Take one, prove the address, add a verified anchor.
+
+Checks before a PR:
+
+```sh
+cargo fmt --check
+cargo test
+cargo run --release -- -c config/stable.json fetch -d tmp
+cargo run --release -- -c config/stable.json resolve -b tmp/steamclient.so
+```
+
+Rules: no guessed addresses, one anchor must resolve to exactly one function, mirror new entries in `config/stable.json` and `config/beta.json`, and never commit the database files under `tmp/`.
+
