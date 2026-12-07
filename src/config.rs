@@ -20,8 +20,8 @@ pub struct Anchor {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AnchorValue {
-    /// Raw byte pattern, e.g. `hex:8B 81 D0 10 00 00`.
-    Bytes(Vec<u8>),
+    /// Byte pattern where `None` is a wildcard, e.g. `hex:8B 81 ?? 10`.
+    Pattern(Vec<Option<u8>>),
     /// Literal text, e.g. `str:IClientUtils`.
     Text(String),
     /// Relative virtual address stored little-endian, e.g. `rva:0x98DC90`.
@@ -39,7 +39,7 @@ impl FromStr for AnchorValue {
         };
 
         match tag {
-            "hex" => parse_hex(value).map(Self::Bytes),
+            "hex" => parse_hex(value).map(Self::Pattern),
             "str" => Ok(Self::Text(value.to_owned())),
             "rva" => parse_rva(value).map(Self::Rva),
             other => Err(format!(
@@ -49,26 +49,36 @@ impl FromStr for AnchorValue {
     }
 }
 
-fn parse_hex(value: &str) -> Result<Vec<u8>, String> {
-    let compact: Vec<u8> = value
-        .bytes()
-        .filter(|b| !b.is_ascii_whitespace() && *b != b'_')
+fn parse_hex(value: &str) -> Result<Vec<Option<u8>>, String> {
+    let compact: String = value
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != '_')
         .collect();
 
+    if !compact.is_ascii() {
+        return Err(format!("hex: non-ascii digits in `{value}`"));
+    }
     if !compact.len().is_multiple_of(2) {
         return Err(format!("hex: value has an odd number of digits: `{value}`"));
     }
 
-    compact
-        .chunks_exact(2)
+    let bytes = compact.as_bytes();
+    (0..bytes.len())
+        .step_by(2)
         .enumerate()
-        .map(|(i, pair)| {
+        .map(|(i, at)| {
+            let pair = &compact[at..at + 2];
+            if pair == "??" {
+                return Ok(None);
+            }
             let digit = |b: u8| {
                 (b as char)
                     .to_digit(16)
                     .ok_or_else(|| format!("hex: invalid digit at byte {i} of `{value}`"))
             };
-            Ok((digit(pair[0])? as u8) << 4 | digit(pair[1])? as u8)
+            Ok(Some(
+                (digit(bytes[at])? as u8) << 4 | digit(bytes[at + 1])? as u8,
+            ))
         })
         .collect()
 }
@@ -110,7 +120,23 @@ mod tests {
     fn parses_all_anchor_tags() {
         assert_eq!(
             "hex:8B 81_D0 10 00 00".parse::<AnchorValue>(),
-            Ok(AnchorValue::Bytes(vec![0x8B, 0x81, 0xD0, 0x10, 0x00, 0x00]))
+            Ok(AnchorValue::Pattern(vec![
+                Some(0x8B),
+                Some(0x81),
+                Some(0xD0),
+                Some(0x10),
+                Some(0x00),
+                Some(0x00)
+            ]))
+        );
+        assert_eq!(
+            "hex:8B 81 ?? 10".parse::<AnchorValue>(),
+            Ok(AnchorValue::Pattern(vec![
+                Some(0x8B),
+                Some(0x81),
+                None,
+                Some(0x10)
+            ]))
         );
         assert_eq!(
             "str:IClientUtils".parse::<AnchorValue>(),
