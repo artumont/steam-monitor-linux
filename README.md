@@ -44,3 +44,23 @@ cargo run --release -- -c config/stable.json dump    [-d tmp] [-o output] [--aob
 - i386 PIC string references are found as `got + disp32`, for any GOT-carrying register.
 - AOBs mask memory displacements, immediates of 4+ bytes and relative branch targets, and stop at the next function start.
 
+## Adding a config
+
+1. Copy `config/stable.json` to `config/<name>.json` and set `manifest_url` for that channel. Beta uses `https://client-update.akamai.steamstatic.com/steam_client_publicbeta_steamrt64`.
+2. List every binary the job needs under `binary_anchors`. `fetch` extracts exactly those files from the package.
+3. Add one entry per function:
+   - `str:` for a log, assert or VPROF string the function references.
+   - `hex:` for bytes with `??` wildcards, usually 32 to 64 bytes from the function start.
+   - `rva:` only when the anchor is a 4-byte little-endian RVA.
+   - `offset` when the hit sits inside the function; keep `0` for signatures taken at the start.
+4. Verify locally:
+
+```sh
+cargo run --release -- -c config/name.json fetch -d tmp
+cargo run --release -- -c config/name.json resolve -b tmp/steamclient.so
+```
+
+An anchor must resolve to one function. If it returns several, get a longer `hex:` pattern from `dump`.
+
+Every `config/*.json` is picked up by CI automatically, runs in its own matrix job and publishes to `output/<name>/`. Adding another platform later only needs a new config with its own `manifest_url`, plus resolver support for that binary format.
+
