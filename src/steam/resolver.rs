@@ -268,8 +268,10 @@ impl Resolver {
             .any(|l| addr >= l.vaddr && addr < l.vaddr + l.size)
     }
 
-    /// Code sites that reference `target`. i386 PIC loads its data base (the
-    /// GOT) into a register, so the effective address is `got + disp32`.
+    /// Code sites that reference `target`. i386 PIC keeps the GOT in a
+    /// register (ebx, esi, edi, ebp or eax, depending on the function), so the
+    /// effective address is `got + disp32`. Stack bases land next to the GOT,
+    /// not on anchors, so they are harmless.
     fn xrefs_for(&self, target: u64) -> Option<&Vec<u64>> {
         self.xrefs
             .get_or_init(|| {
@@ -290,7 +292,7 @@ impl Resolver {
                         let instruction = decoder.decode();
                         let base = instruction.memory_base();
                         if base == Register::None
-                            || matches!(base, Register::ESP | Register::EIP | Register::EBP)
+                            || matches!(base, Register::ESP | Register::EIP)
                             || instruction.is_ip_rel_memory_operand()
                         {
                             continue;
