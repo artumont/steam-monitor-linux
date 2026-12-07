@@ -62,7 +62,7 @@ cargo run --release -- -c config/name.json resolve -b tmp/steamclient.so
 
 An anchor must resolve to one function. If it returns several, get a longer `hex:` pattern from `dump`.
 
-Every `config/*.json` is picked up by CI automatically, runs in its own matrix job and publishes to `output/<name>/`. Adding another platform later only needs a new config with its own `manifest_url`, plus resolver support for that binary format.
+Every `config/*.json` is picked up by CI automatically, runs in its own matrix job and publishes to `output/<name>/`. A run skips a channel only when `output/<name>/latest.json` matches both the manifest version and the config hash, so editing a config forces a rescan of that version. Adding another platform later only needs a new config with its own `manifest_url`, plus resolver support for that binary format.
 
 ## Contributing
 
