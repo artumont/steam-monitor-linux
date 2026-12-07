@@ -2,24 +2,26 @@
 
 Targets from the Windows pattern set with no verified Linux anchor yet. Pick one, prove the address, add it to the configs.
 
-Current coverage: 24 of 36 (18 in `steamclient.so`, 6 in `steamui.so`).
+Current coverage: 32 of 36 (25 in `steamclient.so`, 7 in `steamui.so`).
+
+Windows reference names and RVAs for the matching build come from the pattern TOMLs published at github.com/huanyuejue/steam-monitor.
 
 ## steamclient.so
 
-- [ ] **CloseAppCloud**. No marker string. `m_mapAppCloudEnabled` and `m_setAppCloudSyncInhibit` both reference 0x1B55910, a cloud sync manager function; identity unproven.
-- [ ] **DepotLicenseGate**. No strings at all. May not exist as out-of-line code in this build.
-- [ ] **GetPackageInfo**. Only reference to `Corrupt data in buffer for package %u` is 0x11793B0; its body does not show package-field parsing yet.
-- [ ] **GetPipeClient**. No out-of-line getter found. 0x1C48360 is `GetServerPipe`. Candidate inlined lookups at 0x1C40C80, 0x1C40D20, 0x1C40EB0.
-- [ ] **LoadDepotDecryptionKey**. The old lead 0x12E7EA0 is `CCMInterface::BYieldingTryCMConnection`, not this. The Windows pattern shares its RVA with `ConfigStoreGetBinary`, so that entry is suspect.
-- [ ] **LoadPackage**. License cache loader 0x1A970E0, `SaveLicensesToDisk` 0x1A96DA0.
-- [ ] **PchMsgNameFromEMsg**. `enum_names.cpp` only has EResult (0x2788800) and EPlatform (0x2788B60) mappers. Message name getters are VPROF-scoped `GetMessageFlags`: 0x2885020, 0x2885180, 0x28852E0, 0x2885440. Likely inlined or absent.
-- [ ] **ProcessPendingLicenseUpdates**. `user.cpp` license machinery. Field map is confirmed by the registry writer 0x1ABB1B0: `m_vecPendingLicenses` at `CUser+0x1C90`, `m_mapPackageLicensesChanged` is `CUtlHashMap<uint32,bool>` at `CUser+0x1B04`. `MarkLicenseAsChanged` is pinned at 0x1A8F010 for reference.
+- [x] **CloseAppCloud**. Verified at 0x1B63770: same app-id exclusions (7, 760, 764, 241100), `m_mapAppCloudEnabled` RB-tree lookup and `ignoreexternalfiles`/`hidecloudui` launch-option gating as the named Windows function (RVA 0xA67320). 0x1B55910 is only the type dumper. Anchor added.
+- [ ] **DepotLicenseGate**. Windows reference (RVA 0x9FDA30) walks the mounted depot list (80-byte entries, flag 0x4000) and cross-checks a package license against each depot id. No strings in either binary, so the Linux twin was not located yet.
+- [x] **GetPackageInfo**. Verified at 0x1170EB0: RB-tree find-or-create of `CPackageInfo` in the package cache (ctor 0x116E300), insert, dirty flag, and optional handle update. Matches the named Windows function at the same build (RVA 0x4DF9F0) field for field modulo 32/64-bit layout. Anchor added.
+- [x] **GetPipeClient**. Verified at 0x1C48360: pipe-map lookup by `HSteamPipe` with handle validation, in `ipcclient.cpp`. The earlier `GetServerPipe` label was wrong; 0x1C40C80/0x1C40D20 are callback register/unregister and 0x1C40EB0 is `BIsValidHSteamPipe`. Logic matches the named Windows function (RVA 0x8C50B0) exactly. Anchor added.
+- [x] **LoadDepotDecryptionKey**. Verified at 0x1AA3E00: formats `Software\Valve\Steam\Depots\%u\DecryptionKey` and reads the registry value into the key buffer (0x1AA3EC0 is the matching writer). The old 0x12E7EA0 lead was `CCMInterface::BYieldingTryCMConnection`. Anchor added to both configs.
+- [x] **LoadPackage**. Verified at 0x11793B0: deserializes one `CPackageInfo` from the packageinfo.vdf keyvalues (package id, CLN, app ids, depot ids, micro items). Same unique `Corrupt data in buffer for package %u, CLN %u` string and the `item.m_unAppItemID != -1` assert at appdatacache.cpp:4534 as the named Windows function (RVA 0x4DAC90). Anchor added.
+- [x] **PchMsgNameFromEMsg**. Verified at 0x2885020: lazy message-map singleton, `GetMessageFlags` VPROF scope, returns the name at msg+16 or `Unknown`. The siblings 0x2885180/0x28852E0/0x2885440 are other accessors. Matches the named Windows function (RVA 0xD4C460). Anchor added.
+- [x] **ProcessPendingLicenseUpdates**. Verified at 0x1A963F0: it drains `m_vecPendingLicenses` (`CUser+0x1C90`, swapped out at the end of the function), calls `MarkLicenseAsChanged` (0x1A8F010, which walks `m_mapPackageLicensesChanged` at `CUser+0x1B04`) for every queued package id, and refreshes the app info cache. Anchor added to `config/stable.json` and `config/beta.json`.
 
 ## steamui.so
 
 - [ ] **CSteamUIAppControllerRunFrame**. No scope string. May be inlined into the UI loop.
 - [ ] **GetTopManager**. Tiny singleton getter; likely inlined.
-- [ ] **LoadModuleWithPath**. `dlopen` import slot 0x29209F4. Find the wrapper that takes a full path.
+- [x] **LoadModuleWithPath**. Verified at 0x2589190: builds the module path (absolute or relative to the bin dir), appends the platform extension, calls `dlmopen`, and keeps a `{module, refcount}` vector. Same `interface.cpp:493` assert as the named Windows function (RVA 0x8DD870). Anchor added.
 - [ ] **RepeatedFieldUint32_Add**. Protobuf template, likely inlined at call sites.
 
 ## Claiming one
