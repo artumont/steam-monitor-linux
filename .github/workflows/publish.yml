@@ -10,6 +10,10 @@ on:
           - stable
           - beta
         default: stable
+      force:
+        description: Publish even when the version already exists
+        type: boolean
+        default: false
   schedule:
     - cron: "0 6 * * *"
   push:
@@ -53,21 +57,58 @@ jobs:
       - name: Build
         run: cargo build --release
 
+      - name: Check version
+        id: check
+        env:
+          CONFIG: ${{ steps.pick.outputs.config }}
+          CHANNEL: ${{ steps.pick.outputs.channel }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          version="$(./target/release/steam-monitor-linux -c "$CONFIG" version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          latest="data/$CHANNEL/latest.json"
+          if [ "$FORCE" = "true" ] || [ ! -f "$latest" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          known="$(jq -r '.version // empty' "$latest")"
+          missing=0
+          while IFS= read -r file; do
+            [ -f "data/$CHANNEL/$file" ] || missing=1
+          done < <(jq -r '.files[]?' "$latest")
+
+          if [ "$known" = "$version" ] && [ "$missing" -eq 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "$CHANNEL $version already published, skipping"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Fetch configured binaries
+        if: steps.check.outputs.skip != 'true'
         env:
           CONFIG: ${{ steps.pick.outputs.config }}
         run: ./target/release/steam-monitor-linux -c "$CONFIG" fetch -d tmp
 
       - name: Resolve version
         id: version
+        if: steps.check.outputs.skip != 'true'
+        env:
+          CHECK_VERSION: ${{ steps.check.outputs.version }}
         run: |
-          version="$(cat tmp/version.txt 2>/dev/null || true)"
+          version="$CHECK_VERSION"
+          if [ -z "$version" ] || [ "$version" = "unknown" ]; then
+            version="$(cat tmp/version.txt 2>/dev/null || true)"
+          fi
           if [ -z "$version" ] || [ "$version" = "unknown" ]; then
             version="$(sha256sum tmp/*.zip | cut -c1-12)"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Resolve anchors
+        if: steps.check.outputs.skip != 'true'
         env:
           CONFIG: ${{ steps.pick.outputs.config }}
           CHANNEL: ${{ steps.pick.outputs.channel }}
@@ -92,6 +133,7 @@ jobs:
             > "data/$CHANNEL/latest.json"
 
       - name: Commit results
+        if: steps.check.outputs.skip != 'true'
         env:
           CHANNEL: ${{ steps.pick.outputs.channel }}
           VERSION: ${{ steps.version.outputs.version }}
