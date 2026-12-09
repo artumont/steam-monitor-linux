@@ -1,7 +1,7 @@
 {
   "channel": "stable",
   "version": "1794536281",
-  "config_sha256": "f1247165e5183b4e42922dc40001a7a62b073a6456f85f2cb0c2bb229939abac",
+  "config_sha256": "0744c7bce7952877e4a02df05671c8bcfc554ff2e0e60fb81a4d6c5fb766abdb",
   "files": [
     "steamclient.so.1794536281.json",
     "steamui.so.1794536281.json"
