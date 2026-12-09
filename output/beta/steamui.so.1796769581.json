@@ -1,0 +1,68 @@
+{
+  "binary": "steamui.so",
+  "functions": [
+    {
+      "address": "0x25B5E10",
+      "anchor": "0xD75A28",
+      "aob": "55 89 E5 57 E8 ?? ?? ?? ?? 81 C7 ?? ?? ?? ?? 56 53 83 EC 2C 8B 87 ?? ?? ?? ?? 8B 00 85 C0 0F 85",
+      "name": "AddProtobufAsBinary",
+      "offset": -393,
+      "offset_hex": "-0x189",
+      "site": "0x25B5F99"
+    },
+    {
+      "address": "0x19E0220",
+      "anchor": "0xCCFD20",
+      "aob": "55 89 E5 57 56 53 E8 ?? ?? ?? ?? 81 C3 ?? ?? ?? ?? 81 EC ?? ?? ?? ?? 8B 7D ?? 89 5D ?? E8 ?? ??",
+      "name": "BuildCompleteAppOverviewChange",
+      "offset": -1600,
+      "offset_hex": "-0x640",
+      "site": "0x19E0860"
+    },
+    {
+      "address": "0x19CABB0",
+      "anchor": "0x19CABB0",
+      "aob": "55 89 E5 57 E8 ?? ?? ?? ?? 81 C7 ?? ?? ?? ?? 56 53 81 EC ?? ?? ?? ?? 89 45 ?? 89 55 ?? 89 4D ??",
+      "name": "FillInAppOverview",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x19CABB0"
+    },
+    {
+      "address": "0x19C82E0",
+      "anchor": "0x19C82E0",
+      "aob": "55 89 E5 57 56 89 C6 53 E8 ?? ?? ?? ?? 81 C3 ?? ?? ?? ?? 83 EC 4C 89 55 ?? 8B 83 ?? ?? ?? ?? 89",
+      "name": "GetAppByID",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x19C82E0"
+    },
+    {
+      "address": "0x1B2AD40",
+      "anchor": "0xCDD170",
+      "aob": "E8 ?? ?? ?? ?? 05 ?? ?? ?? ?? 55 89 E5 57 56 53 83 EC 3C 8B 75 ?? 8B 5D ?? 89 45 ?? 8B 80 ?? ??",
+      "name": "MarkAppChange",
+      "offset": -684,
+      "offset_hex": "-0x2AC",
+      "site": "0x1B2AFEC"
+    },
+    {
+      "address": "0x193C040",
+      "anchor": "0x193C040",
+      "aob": "57 E8 ?? ?? ?? ?? 81 C7 ?? ?? ?? ?? 56 53 8B 5C 24 ?? 8B 03 8D B7 ?? ?? ?? ?? 8B 00 39 F0 0F 85",
+      "name": "ShouldShowAppInLibrary",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x193C040"
+    },
+    {
+      "address": "0x2589190",
+      "anchor": "0x2589190",
+      "aob": "55 57 56 53 E8 ?? ?? ?? ?? 81 C3 ?? ?? ?? ?? 83 EC 38 68 ?? ?? ?? ?? E8 ?? ?? ?? ?? 59 FF 74 24",
+      "name": "LoadModuleWithPath",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x2589190"
+    }
+  ]
+}
