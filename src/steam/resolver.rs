@@ -66,11 +66,12 @@ struct Exec {
     len: usize,
 }
 
-/// Maps anchor hits in a 32-bit PIC ELF to the function that contains them.
+/// Maps anchor hits in an x86/x86-64 PIC ELF to the function that contains them.
 pub struct Resolver {
     image: Vec<u8>,
     loads: Vec<Load>,
     exec: Vec<Exec>,
+    bitness: u32,
     got: Option<u64>,
     functions: Vec<u64>,
     xrefs: OnceCell<HashMap<u64, Vec<u64>>>,
@@ -116,12 +117,14 @@ impl Resolver {
             .find(|s| elf.shdr_strtab.get_at(s.sh_name) == Some(".got"))
             .map(|s| s.sh_addr);
 
+        let bitness = if elf.is_64 { 64 } else { 32 };
         let functions = function_starts(&image, &elf)?;
 
         Ok(Self {
             image,
             loads,
             exec,
+            bitness,
             got,
             functions,
             xrefs: OnceCell::new(),
@@ -228,16 +231,16 @@ impl Resolver {
         let bytes = &self.image[region.offset..region.offset + region.len];
 
         let next = self.functions.partition_point(|&f| f <= addr);
-        let max_len = match self.functions.get(next) {
-            Some(&end) => max_len.min(usize::try_from(end - addr).ok()?),
-            None => max_len,
+        let len = match self.functions.get(next) {
+            Some(&end) => usize::try_from(end - addr).ok()?.min(bytes.len() - start),
+            None => bytes.len() - start,
         };
 
-        let mut decoder = Decoder::with_ip(32, bytes, region.vaddr, DecoderOptions::NONE);
+        let mut decoder = Decoder::with_ip(self.bitness, bytes, region.vaddr, DecoderOptions::NONE);
         decoder.set_position(start).ok()?;
 
-        let mut out = Vec::with_capacity(max_len);
-        while out.len() < max_len && decoder.can_decode() {
+        let mut out = Vec::with_capacity(len);
+        while out.len() < len && decoder.can_decode() {
             let pos = decoder.position();
             let instruction = decoder.decode();
             if instruction.is_invalid() {
@@ -324,19 +327,44 @@ impl Resolver {
             .any(|l| addr >= l.vaddr && addr < l.vaddr + l.size)
     }
 
-    /// Code sites that reference `target`. i386 PIC keeps the GOT in a
+    /// Code sites that reference `target`.
+    ///
+    /// x86-64 PIC addresses data as `rip + disp32`, so the target is the
+    /// instruction's resolved memory address. i386 PIC keeps the GOT in a
     /// register (ebx, esi, edi, ebp or eax, depending on the function), so the
     /// effective address is `got + disp32`. Stack bases land next to the GOT,
     /// not on anchors, so they are harmless.
     fn xrefs_for(&self, target: u64) -> Option<&Vec<u64>> {
         self.xrefs
             .get_or_init(|| {
-                let Some(got) = self.got else {
-                    return HashMap::new();
-                };
-                let got = got as u32;
                 let mut map: HashMap<u64, Vec<u64>> = HashMap::new();
 
+                if self.bitness == 64 {
+                    for region in &self.exec {
+                        let mut decoder = Decoder::with_ip(
+                            64,
+                            &self.image[region.offset..region.offset + region.len],
+                            region.vaddr,
+                            DecoderOptions::NONE,
+                        );
+                        while decoder.can_decode() {
+                            let instruction = decoder.decode();
+                            if !instruction.is_ip_rel_memory_operand() {
+                                continue;
+                            }
+                            let addr = instruction.ip_rel_memory_address();
+                            if self.is_mapped(addr) {
+                                map.entry(addr).or_default().push(instruction.ip());
+                            }
+                        }
+                    }
+                    return map;
+                }
+
+                let Some(got) = self.got else {
+                    return map;
+                };
+                let got = got as u32;
                 for region in &self.exec {
                     let mut decoder = Decoder::with_ip(
                         32,
