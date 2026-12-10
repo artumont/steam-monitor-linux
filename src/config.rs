@@ -5,7 +5,17 @@ use serde::{Deserialize, Deserializer, de};
 #[derive(Debug, Deserialize)]
 pub struct Config {
     pub manifest_url: String,
+    /// Manifest package that holds the binaries, e.g. `bins_steamrt_steamrt64`.
+    #[serde(default = "default_package")]
+    pub package: String,
+    /// Directory inside the package zip that holds the binaries, e.g. `steamrt64`.
+    #[serde(default)]
+    pub subdir: Option<String>,
     pub binary_anchors: HashMap<String, Vec<Anchor>>,
+}
+
+fn default_package() -> String {
+    "bins_steamrt64".to_owned()
 }
 
 #[derive(Debug, Deserialize)]
@@ -173,6 +183,8 @@ mod tests {
         let Ok(config) = serde_json::from_str::<Config>(json) else {
             panic!("test config should deserialize");
         };
+        assert_eq!(config.package, "bins_steamrt64");
+        assert_eq!(config.subdir, None);
         let anchors = &config.binary_anchors["steamclient.so"];
         assert_eq!(anchors[0].offset, 0);
         assert_eq!(anchors[1].offset, -16);

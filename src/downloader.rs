@@ -25,11 +25,13 @@ pub fn download(url: &str, dest: impl AsRef<Path>) -> Result<(), Box<dyn Error>>
 }
 
 /// Extract only the zip entries whose file name is in `keep`, into `dest`.
+/// When `subdir` is set, only entries below that directory are considered.
 /// Returns the names that were written. Fails if any requested name is absent.
 pub fn extract_matching(
     zip_path: impl AsRef<Path>,
     keep: &BTreeSet<String>,
     dest: impl AsRef<Path>,
+    subdir: Option<&str>,
 ) -> Result<Vec<String>, Box<dyn Error>> {
     let dest = dest.as_ref();
     fs::create_dir_all(dest)?;
@@ -44,6 +46,11 @@ pub fn extract_matching(
         }
 
         let name = entry.name()?.into_owned();
+        if let Some(dir) = subdir
+            && !name.starts_with(&format!("{dir}/"))
+        {
+            continue;
+        }
         let Some(stem) = Path::new(&name).file_name().and_then(|n| n.to_str()) else {
             continue;
         };

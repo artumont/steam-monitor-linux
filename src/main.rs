@@ -17,7 +17,6 @@ use crate::config::{Anchor, Config};
 use crate::steam::manifest::Manifest;
 use crate::steam::resolver::{AOB_LEN, Resolved, Resolver};
 
-const DEFAULT_PACKAGE: &str = "bins_steamrt64";
 const DEFAULT_DIR: &str = "tmp";
 const DEFAULT_OUT_DIR: &str = "output";
 
@@ -35,9 +34,9 @@ struct Cli {
 enum Command {
     /// Download the manifest package and extract only the binaries named in the config.
     Fetch {
-        /// Manifest package that holds the binaries.
-        #[arg(short = 'p', long, default_value = DEFAULT_PACKAGE)]
-        package: String,
+        /// Manifest package that holds the binaries (default from the config).
+        #[arg(short = 'p', long)]
+        package: Option<String>,
 
         /// Directory for the zip and the extracted binaries.
         #[arg(short = 'd', long, default_value = DEFAULT_DIR)]
@@ -86,7 +85,10 @@ fn run(cli: &Cli) -> Result<(), Box<dyn Error>> {
     let config = Config::from_file(&cli.config_path)?;
 
     match &cli.command {
-        Command::Fetch { package, out_dir } => fetch(&config, package, out_dir),
+        Command::Fetch { package, out_dir } => {
+            let package = package.as_deref().unwrap_or(&config.package);
+            fetch(&config, package, out_dir)
+        }
         Command::Dump {
             dir,
             out_dir,
@@ -117,7 +119,8 @@ fn fetch(config: &Config, package_name: &str, out_dir: &Path) -> Result<(), Box<
     downloader::download(&url, &zip_path)?;
 
     let keep: BTreeSet<String> = config.binary_anchors.keys().cloned().collect();
-    let written = downloader::extract_matching(&zip_path, &keep, out_dir)?;
+    let written =
+        downloader::extract_matching(&zip_path, &keep, out_dir, config.subdir.as_deref())?;
 
     let version = manifest.version().unwrap_or("unknown");
     fs::write(out_dir.join("version.txt"), version)?;
