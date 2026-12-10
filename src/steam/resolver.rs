@@ -27,6 +27,8 @@ pub struct Resolved {
     pub offset: i64,
     /// Wildcarded signature of the function entry.
     pub aob: Option<Aob>,
+    /// Other functions with a byte-identical body, collapsed into this one.
+    pub identical: Vec<u64>,
 }
 
 /// Byte pattern whose masked bytes are unknown.
@@ -173,6 +175,7 @@ impl Resolver {
                         function,
                         offset: function as i64 - s as i64,
                         aob: self.signature(function, AOB_LEN),
+                        identical: Vec::new(),
                     });
                 }
             }
@@ -187,7 +190,20 @@ impl Resolver {
         }
 
         out.sort_by_key(|r| r.function);
+        self.collapse_identical(&mut out);
         Ok(out)
+    }
+
+    fn collapse_identical(&self, out: &mut Vec<Resolved>) {
+        if out.len() < 2 {
+            return;
+        }
+        let kept = collapse_identical(
+            std::mem::take(out),
+            |function| self.masked_body(function).unwrap_or_default(),
+            |function| self.direct_calls(function),
+        );
+        *out = kept;
     }
 
     /// Wildcarded signature of the code at `addr`, capped at `max_len` bytes.
@@ -196,6 +212,14 @@ impl Resolver {
     /// they move with struct layout and neighbouring functions. Never runs
     /// past the next function start.
     pub fn signature(&self, addr: u64, max_len: usize) -> Option<Aob> {
+        let mut body = self.masked_body(addr)?;
+        body.truncate(max_len);
+        (!body.is_empty()).then_some(Aob(body))
+    }
+
+    /// Whole function body, one entry per byte, `None` where the byte moves
+    /// with relocations or struct layout.
+    fn masked_body(&self, addr: u64) -> Option<Vec<Option<u8>>> {
         let region = self
             .exec
             .iter()
@@ -245,8 +269,40 @@ impl Resolver {
             out.extend(mask);
         }
 
-        out.truncate(max_len);
-        (!out.is_empty()).then_some(Aob(out))
+        out.truncate(len);
+        // function spans include the alignment padding up to the next start,
+        // which differs between otherwise identical copies
+        while matches!(
+            out.last(),
+            Some(Some(0x00)) | Some(Some(0x90)) | Some(Some(0xCC))
+        ) {
+            out.pop();
+        }
+        (!out.is_empty()).then_some(out)
+    }
+
+    /// Direct `call rel32` sites that land on `target`. A byte scan, not a
+    /// decode: good enough to rank duplicate bodies and cheap enough to run
+    /// only when an anchor produced duplicates.
+    fn direct_calls(&self, target: u64) -> usize {
+        let mut count = 0;
+        for region in &self.exec {
+            let bytes = &self.image[region.offset..region.offset + region.len];
+            for (i, &byte) in bytes.iter().enumerate() {
+                if byte != 0xE8 {
+                    continue;
+                }
+                let Some(rel) = bytes.get(i + 1..i + 5) else {
+                    break;
+                };
+                let rel = i32::from_le_bytes([rel[0], rel[1], rel[2], rel[3]]);
+                let next = region.vaddr + i as u64 + 5;
+                if next.wrapping_add_signed(i64::from(rel)) == target {
+                    count += 1;
+                }
+            }
+        }
+        count
     }
 
     fn file_to_vaddr(&self, offset: u64) -> Option<u64> {
@@ -308,6 +364,48 @@ impl Resolver {
             })
             .get(&target)
     }
+}
+
+/// Templates and COMDAT duplicates are emitted once per translation unit with
+/// identical bodies, so no anchor can tell the copies apart. Keep the copy that
+/// most code actually calls and list the rest under `identical`.
+fn collapse_identical(
+    out: Vec<Resolved>,
+    body_of: impl Fn(u64) -> Vec<Option<u8>>,
+    calls_of: impl Fn(u64) -> usize,
+) -> Vec<Resolved> {
+    let mut kept: Vec<Resolved> = Vec::with_capacity(out.len());
+    let mut bodies: Vec<(usize, Vec<Option<u8>>)> = Vec::new();
+    let mut calls: HashMap<u64, usize> = HashMap::new();
+
+    for candidate in out {
+        let body = body_of(candidate.function);
+        let twin = bodies.iter().find(|(_, b)| *b == body).map(|(i, _)| *i);
+        let Some(slot) = twin else {
+            bodies.push((kept.len(), body));
+            kept.push(candidate);
+            continue;
+        };
+
+        let current = kept[slot].function;
+        let current_calls = *calls.entry(current).or_insert_with(|| calls_of(current));
+        let candidate_calls = *calls
+            .entry(candidate.function)
+            .or_insert_with(|| calls_of(candidate.function));
+
+        let entry = &mut kept[slot];
+        if candidate_calls > current_calls {
+            let old = std::mem::replace(entry, candidate);
+            let mut identical = old.identical;
+            identical.push(old.function);
+            identical.extend(entry.identical.drain(..));
+            entry.identical = identical;
+        } else {
+            entry.identical.push(candidate.function);
+        }
+    }
+
+    kept
 }
 
 /// Greatest function start at or below `addr`.
@@ -449,7 +547,40 @@ impl<'a> Cursor<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Aob, find_function};
+    use super::{Aob, Resolved, collapse_identical, find_function};
+
+    fn resolved(function: u64) -> Resolved {
+        Resolved {
+            anchor: function,
+            site: function,
+            function,
+            offset: 0,
+            aob: None,
+            identical: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn collapse_keeps_the_copy_with_most_callers() {
+        let out = collapse_identical(
+            vec![resolved(0x10), resolved(0x20)],
+            |_| vec![Some(0x55)],
+            |function| if function == 0x20 { 3 } else { 1 },
+        );
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].function, 0x20);
+        assert_eq!(out[0].identical, vec![0x10]);
+    }
+
+    #[test]
+    fn collapse_keeps_different_bodies_apart() {
+        let out = collapse_identical(
+            vec![resolved(0x10), resolved(0x20)],
+            |function| vec![Some(function as u8)],
+            |_| 0,
+        );
+        assert_eq!(out.len(), 2);
+    }
 
     #[test]
     fn picks_greatest_start_at_or_below() {

@@ -235,6 +235,14 @@ fn show_anchor(anchor: &Anchor, resolved: &Resolved) {
     if let Some(aob) = &resolved.aob {
         println!("    aob: {aob}");
     }
+    if !resolved.identical.is_empty() {
+        let list: Vec<String> = resolved
+            .identical
+            .iter()
+            .map(|a| format!("0x{a:X}"))
+            .collect();
+        println!("    identical bodies elsewhere: {}", list.join(", "));
+    }
 }
 
 fn export(path: &Path, binary: &str, entries: &[(&str, Resolved)]) -> Result<(), Box<dyn Error>> {
@@ -249,6 +257,7 @@ fn export(path: &Path, binary: &str, entries: &[(&str, Resolved)]) -> Result<(),
                 "offset": r.offset,
                 "offset_hex": signed_hex(r.offset),
                 "aob": r.aob.as_ref().map(|a| a.to_hex()),
+                "identical": r.identical.iter().map(|a| format!("0x{a:X}")).collect::<Vec<_>>(),
             })
         })
         .collect();
