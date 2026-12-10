@@ -1,7 +1,7 @@
 {
   "channel": "beta",
   "version": "1796769581",
-  "config_sha256": "97cb1910e4688139faf6079b26e9c8c2a335f5743791f35afff9056535733739",
+  "config_sha256": "978530de27f64f146249c8913d41358dccbbccb0e0c4deecf13b5033e301eaf1",
   "files": [
     "steamclient.so.1796769581.json",
     "steamui.so.1796769581.json"

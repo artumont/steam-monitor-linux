@@ -47,6 +47,15 @@
       "site": "0x1A0BD50"
     },
     {
+      "address": "0x1A0BD40",
+      "anchor": "0x1A0BD40",
+      "aob": "81 6C 24 ?? ?? ?? ?? ?? E9 ?? ?? ?? ?? 00 00 00",
+      "name": "SetAppIDForCurrentPipe",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1A0BD40"
+    },
+    {
       "address": "0x1171C10",
       "anchor": "0x1171C10",
       "aob": "E8 ?? ?? ?? ?? 81 C1 ?? ?? ?? ?? 55 89 E5 57 56 89 D6 53 83 EC 3C 89 45 ?? 8B 81 ?? ?? ?? ?? 89",
