@@ -1,0 +1,75 @@
+{
+  "binary": "steamui.so",
+  "functions": [
+    {
+      "address": "0x25CEBF0",
+      "anchor": "0xD32ED0",
+      "aob": "41 55 41 54 55 48 89 FD 53 48 83 EC 18 48 8B 05 ?? ?? ?? ?? 64 4C 8B 24 25 ?? ?? ?? ?? 4C 89 64",
+      "identical": [],
+      "name": "AddProtobufAsBinary",
+      "offset": -45,
+      "offset_hex": "-0x2D",
+      "site": "0x25CEC1D"
+    },
+    {
+      "address": "0x19D4700",
+      "anchor": "0xD32940",
+      "aob": "41 57 41 56 41 55 41 54 55 48 89 F5 53 48 89 FB 48 81 EC ?? ?? ?? ?? 48 89 54 24 ?? 64 48 8B 04",
+      "identical": [],
+      "name": "BuildCompleteAppOverviewChange",
+      "offset": -1856,
+      "offset_hex": "-0x740",
+      "site": "0x19D4E40"
+    },
+    {
+      "address": "0x19BFAC0",
+      "anchor": "0x19BFAC0",
+      "aob": "41 57 41 56 41 55 41 54 55 53 48 89 F3 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 89 7C 24 ??",
+      "identical": [],
+      "name": "FillInAppOverview",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x19BFAC0"
+    },
+    {
+      "address": "0x19B99C0",
+      "anchor": "0x19B99C0",
+      "aob": "41 57 41 56 49 89 FE 41 55 41 54 55 53 48 83 EC 38 89 74 24 ?? 89 54 24 ?? 64 48 8B 04 25 ?? ??",
+      "identical": [],
+      "name": "GetAppByID",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x19B99C0"
+    },
+    {
+      "address": "0x1B1DFC0",
+      "anchor": "0xCB9756",
+      "aob": "41 57 41 89 F7 41 56 41 55 41 54 55 48 89 FD 53 48 83 EC 28 48 8B 05 ?? ?? ?? ?? 64 48 8B 1C 25",
+      "identical": [],
+      "name": "MarkAppChange",
+      "offset": -728,
+      "offset_hex": "-0x2D8",
+      "site": "0x1B1E298"
+    },
+    {
+      "address": "0x1938870",
+      "anchor": "0x1938870",
+      "aob": "55 48 8D 2D ?? ?? ?? ?? 53 48 89 FB 48 83 EC 08 48 8B 07 48 8B 00 48 39 E8 75 ?? 8B 47 ?? 3D ??",
+      "identical": [],
+      "name": "ShouldShowAppInLibrary",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1938870"
+    },
+    {
+      "address": "0x259CC40",
+      "anchor": "0x259CC40",
+      "aob": "41 57 41 56 41 55 41 54 49 89 FC BF ?? ?? ?? ?? 55 53 48 83 EC 48 64 48 8B 2C 25 ?? ?? ?? ?? 48",
+      "identical": [],
+      "name": "LoadModuleWithPath",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x259CC40"
+    }
+  ]
+}

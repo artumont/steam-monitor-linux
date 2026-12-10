@@ -1,0 +1,292 @@
+{
+  "binary": "steamclient.so",
+  "functions": [
+    {
+      "address": "0x2909560",
+      "anchor": "0xE5C930",
+      "aob": "41 57 41 56 41 55 41 89 F5 41 54 49 89 FC 55 53 48 89 D3 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ??",
+      "identical": [],
+      "name": "BBuildAndAsyncSendFrame",
+      "offset": -496,
+      "offset_hex": "-0x1F0",
+      "site": "0x2909750"
+    },
+    {
+      "address": "0x1079640",
+      "anchor": "0xBA8FDB",
+      "aob": "41 57 4D 89 CF 41 56 49 89 FE 41 55 41 54 55 53 48 89 D3 48 81 EC ?? ?? ?? ?? 48 8B 84 24 ?? ??",
+      "identical": [],
+      "name": "BuildDepotDependency",
+      "offset": -111,
+      "offset_hex": "-0x6F",
+      "site": "0x10796AF"
+    },
+    {
+      "address": "0x18FDEA0",
+      "anchor": "0x18FDEA0",
+      "aob": "41 57 41 56 41 55 41 54 55 53 48 81 EC ?? ?? ?? ?? 48 8B 84 24 ?? ?? ?? ?? 48 89 74 24 ?? 48 89",
+      "identical": [],
+      "name": "BuildSpawnEnvBlock",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x18FDEA0"
+    },
+    {
+      "address": "0x18EA640",
+      "anchor": "0xC319DF",
+      "aob": "41 57 41 56 49 89 D6 41 55 41 54 55 53 48 89 FB 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 89 74",
+      "identical": [],
+      "name": "CheckAppOwnership",
+      "offset": -274,
+      "offset_hex": "-0x112",
+      "site": "0x18EA752"
+    },
+    {
+      "address": "0x18453A0",
+      "anchor": "0x18453A0",
+      "aob": "48 63 87 ?? ?? ?? ?? 8B B7 ?? ?? ?? ?? 83 F8 FF 74 ?? 48 8B 8F ?? ?? ?? ?? EB ?? 0F 1F 44 00 ??",
+      "identical": [],
+      "name": "GetAppIDForCurrentPipe",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x18453A0"
+    },
+    {
+      "address": "0x1867620",
+      "anchor": "0x1867620",
+      "aob": "41 57 41 56 41 55 49 89 FD 41 54 41 89 D4 55 53 48 83 EC 38 8B 9F ?? ?? ?? ?? 64 48 8B 04 25 ??",
+      "identical": [],
+      "name": "SetAppIDForCurrentPipe",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1867620"
+    },
+    {
+      "address": "0x1054880",
+      "anchor": "0x1054880",
+      "aob": "41 57 41 56 41 55 41 54 55 48 89 FD 53 48 83 EC 18 48 8B 05 ?? ?? ?? ?? 64 48 8B 1C 25 ?? ?? ??",
+      "identical": [],
+      "name": "GetOrAddAppData",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1054880"
+    },
+    {
+      "address": "0x305AD20",
+      "anchor": "0xEA3DE8",
+      "aob": "41 56 41 55 41 54 49 89 FC 55 89 F5 53 48 83 EC 10 48 8B 05 ?? ?? ?? ?? 64 4C 8B 2C 25 ?? ?? ??",
+      "identical": [],
+      "name": "KeyValues_FindOrCreateKey",
+      "offset": -304,
+      "offset_hex": "-0x130",
+      "site": "0x305AE50"
+    },
+    {
+      "address": "0x305E410",
+      "anchor": "0xE046CF",
+      "aob": "41 57 41 56 4D 89 C6 41 55 41 54 41 89 D4 55 48 89 FD 53 48 89 F3 48 83 EC 68 88 4C 24 ?? 64 48",
+      "identical": [],
+      "name": "KeyValues_ReadAsBinary",
+      "offset": -324,
+      "offset_hex": "-0x144",
+      "site": "0x305E554"
+    },
+    {
+      "address": "0x1262CA0",
+      "anchor": "0xBC60F0",
+      "aob": "41 57 41 56 41 55 41 54 55 53 48 89 FB 48 81 EC ?? ?? ?? ?? 64 4C 8B 24 25 ?? ?? ?? ?? 4C 89 A4",
+      "identical": [],
+      "name": "OptedInMask",
+      "offset": -861,
+      "offset_hex": "-0x35D",
+      "site": "0x1262FFD"
+    },
+    {
+      "address": "0x17C2700",
+      "anchor": "0xC14F8A",
+      "aob": "41 54 55 48 89 FD 53 48 83 EC 10 48 8B 05 ?? ?? ?? ?? 64 4C 8B 24 25 ?? ?? ?? ?? 4C 89 64 24 ??",
+      "identical": [],
+      "name": "RecvPkt",
+      "offset": -43,
+      "offset_hex": "-0x2B",
+      "site": "0x17C272B"
+    },
+    {
+      "address": "0x1919260",
+      "anchor": "0xC357D2",
+      "aob": "55 48 89 E5 41 57 41 56 49 89 F6 41 55 41 54 53 4C 89 C3 48 81 EC ?? ?? ?? ?? 48 8B 45 ?? 48 89",
+      "identical": [],
+      "name": "SpawnProcess",
+      "offset": -816,
+      "offset_hex": "-0x330",
+      "site": "0x1919590"
+    },
+    {
+      "address": "0x1A68A00",
+      "anchor": "0x1A68A00",
+      "aob": "41 57 41 56 41 55 49 89 D5 41 54 55 89 F5 53 48 89 FB 48 83 EC 18 39 B7 ?? ?? ?? ?? 64 4C 8B 34",
+      "identical": [],
+      "name": "IPCProcessMessage",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1A68A00"
+    },
+    {
+      "address": "0x1130DF0",
+      "anchor": "0x1130DF0",
+      "aob": "85 F6 41 54 4C 8D 25 ?? ?? ?? ?? 55 89 F5 53 48 89 FB 0F 8E ?? ?? ?? ?? 8B 73 ?? 85 F6 78 ?? 8B",
+      "identical": [
+        "0x12430F0",
+        "0x17A0700",
+        "0x1A1ADB0"
+      ],
+      "name": "CUtlMemoryGrow",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1130DF0"
+    },
+    {
+      "address": "0x14CB380",
+      "anchor": "0x14CB380",
+      "aob": "41 56 41 55 41 89 F5 BE ?? ?? ?? ?? 41 54 49 89 D4 BA ?? ?? ?? ?? 55 48 89 FD 53 48 83 EC 70 64",
+      "identical": [],
+      "name": "ConfigStoreGetBinary",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x14CB380"
+    },
+    {
+      "address": "0x1A83280",
+      "anchor": "0x1A83280",
+      "aob": "41 57 41 56 49 89 FE 41 55 41 54 55 48 89 CD 53 48 83 EC 78 48 85 C9 89 74 24 ?? 89 54 24 ?? 64",
+      "identical": [],
+      "name": "SendCallbackToPipe",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1A83280"
+    },
+    {
+      "address": "0x1054CA0",
+      "anchor": "0x1054CA0",
+      "aob": "41 56 41 89 F6 41 55 41 54 55 48 89 FD 53 48 83 EC 10 4C 8D 2D ?? ?? ?? ?? 64 4C 8B 24 25 ?? ??",
+      "identical": [],
+      "name": "GetAppDataFromAppInfo",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1054CA0"
+    },
+    {
+      "address": "0x18E5AA0",
+      "anchor": "0x18E5AA0",
+      "aob": "41 57 48 8D 87 ?? ?? ?? ?? 41 89 F7 41 56 41 55 41 54 55 53 48 83 EC 28 88 54 24 ?? 8B 97 ?? ??",
+      "identical": [],
+      "name": "MarkLicenseAsChanged",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x18E5AA0"
+    },
+    {
+      "address": "0x18FD120",
+      "anchor": "0x18FD120",
+      "aob": "41 57 41 56 41 55 41 54 55 53 48 83 EC 28 48 8B 05 ?? ?? ?? ?? 48 89 7C 24 ?? 64 4C 8B 24 25 ??",
+      "identical": [],
+      "name": "ProcessPendingLicenseUpdates",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x18FD120"
+    },
+    {
+      "address": "0x18D8030",
+      "anchor": "0x18D8030",
+      "aob": "41 54 48 89 D7 55 89 F5 BE ?? ?? ?? ?? 53 48 81 EC ?? ?? ?? ?? 64 48 8B 1C 25 ?? ?? ?? ?? 48 89",
+      "identical": [],
+      "name": "LoadDepotDecryptionKey",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x18D8030"
+    },
+    {
+      "address": "0x18F7EB0",
+      "anchor": "0x18F7EB0",
+      "aob": "41 54 49 89 FC 55 53 48 83 EC 70 48 8B 05 ?? ?? ?? ?? 64 48 8B 2C 25 ?? ?? ?? ?? 48 89 6C 24 ??",
+      "identical": [],
+      "name": "SaveLicensesToDisk",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x18F7EB0"
+    },
+    {
+      "address": "0x18F80E0",
+      "anchor": "0x18F80E0",
+      "aob": "41 56 41 55 41 54 55 53 48 81 EC ?? ?? ?? ?? 8B 97 ?? ?? ?? ?? 64 4C 8B 24 25 ?? ?? ?? ?? 4C 89",
+      "identical": [],
+      "name": "LoadLicensesFromDisk",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x18F80E0"
+    },
+    {
+      "address": "0x10520D0",
+      "anchor": "0x10520D0",
+      "aob": "41 57 48 89 D1 48 89 FA 41 56 41 55 41 54 55 48 89 FD 53 48 89 F3 48 8D 35 ?? ?? ?? ?? 48 89 DF",
+      "identical": [],
+      "name": "CPackageInfo_Dump",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x10520D0"
+    },
+    {
+      "address": "0x105BF80",
+      "anchor": "0x105BF80",
+      "aob": "41 57 41 56 49 89 F6 41 55 41 54 55 53 48 89 FB 48 81 EC ?? ?? ?? ?? 4C 8B 25 ?? ?? ?? ?? 89 54",
+      "identical": [],
+      "name": "LoadPackage",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x105BF80"
+    },
+    {
+      "address": "0x10544C0",
+      "anchor": "0x10544C0",
+      "aob": "41 57 41 56 41 55 41 54 49 89 D4 55 48 89 FD 53 89 F3 48 83 EC 18 48 63 47 ?? 83 F8 FF 74 ?? 48",
+      "identical": [],
+      "name": "GetPackageInfo",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x10544C0"
+    },
+    {
+      "address": "0x1A68D20",
+      "anchor": "0x1A68D20",
+      "aob": "85 F6 74 ?? 0F B7 CE 31 D2 3B 4F ?? 73 ?? 48 63 C1 48 C1 E0 04 48 03 47 ?? 3B 48 ?? 74 ?? 48 8B",
+      "identical": [],
+      "name": "GetPipeClient",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x1A68D20"
+    },
+    {
+      "address": "0x197F3A0",
+      "anchor": "0x197F3A0",
+      "aob": "85 F6 41 54 55 48 89 FD 53 89 F3 0F 84 ?? ?? ?? ?? 48 63 85 ?? ?? ?? ?? 83 F8 FF 74 ?? 48 8B B5",
+      "identical": [],
+      "name": "CloseAppCloud",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x197F3A0"
+    },
+    {
+      "address": "0x26962F0",
+      "anchor": "0x26962F0",
+      "aob": "41 54 55 53 48 8D 1D ?? ?? ?? ?? 48 83 EC 10 64 48 8B 2C 25 ?? ?? ?? ?? 48 89 6C 24 ?? 8B 2F 0F",
+      "identical": [
+        "0x2696180",
+        "0x2696010"
+      ],
+      "name": "PchMsgNameFromEMsg",
+      "offset": 0,
+      "offset_hex": "+0x0",
+      "site": "0x26962F0"
+    }
+  ]
+}

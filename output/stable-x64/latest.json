@@ -1,0 +1,9 @@
+{
+  "channel": "stable-x64",
+  "version": "1794536281",
+  "config_sha256": "4e13114c5cfa8707763bea76c3a09723d62525a3b161b655a133b6b483a987c1",
+  "files": [
+    "steamclient.so.1794536281.json",
+    "steamui.so.1794536281.json"
+  ]
+}
