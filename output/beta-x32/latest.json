@@ -1,9 +1,9 @@
 {
   "channel": "beta-x32",
-  "version": "1797035034",
+  "version": "1797291921",
   "config_sha256": "c9c1acbfa2f8e5ae11b0539cfdc7e2a8750e109afd3fbb899949781956d327f0",
   "files": [
-    "steamclient.so.1797035034.json",
-    "steamui.so.1797035034.json"
+    "steamclient.so.1797291921.json",
+    "steamui.so.1797291921.json"
   ]
 }
